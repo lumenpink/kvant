@@ -1,0 +1,51 @@
+# Espelho de checks pro GitHub Actions.
+# Contrato: docs/dev/ci-e-espelho-github.md
+# Canonico (Gambi): .forgejo/workflows/ci.yml — este arquivo espelha SOMENTE
+# o job de checks (`test`) de la, na mesma imagem hermetica publicada no GHCR.
+# O job de deploy pra Banca nao roda aqui: ele publica com credencial
+# interna e continua exclusivo do workflow canonico.
+name: "CI (checks)"
+
+on:
+  push:
+    tags:
+      - 'v*'
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: "Checks, Tests & Quality Gates"
+    # Guarda: se a Forgejo ler este arquivo pelo fallback, o job e pulado.
+    if: github.server_url == 'https://github.com'
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/lumenpink/gost-ci-cross:latest
+    steps:
+      - name: "Checkout repository"
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: "Format Check"
+        run: cargo fmt --check
+
+      - name: "Clippy Check (Zero Warnings)"
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: "Run Unit & Integration Tests"
+        run: cargo test --all-targets
+
+      - name: "CCCP Quality Audit"
+        run: |
+          if command -v cccp >/dev/null 2>&1; then
+            cccp check --strict || true
+          fi
