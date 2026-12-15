@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.2.0] - 2026-12-15
+
+### Features
+- **ci:** espelho de checks pro GitHub Actions na imagem do GHCR (ref #20 - ph5)
+
+### Documentation
+- **ci:** especificar contrato de CI e espelho no GitHub (ref #20 - ph3)
+
+### Testing
+- **ci:** teste de conformidade do workflow do GitHub (red) (ref #20 - ph4)
+
 ## [Unreleased]
 
 ### Changed
